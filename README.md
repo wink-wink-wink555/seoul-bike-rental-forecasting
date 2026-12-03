@@ -8,24 +8,24 @@ The primary objective is to compare forecast accuracy under the same information
 
 ## Benchmark
 
-The historical v2 benchmark covers 1,464 consecutive test hours from October through November 2018. All five model families and five transparent baselines are evaluated on these same hours, including service closures.
+The historical v2 benchmark covers 1,464 consecutive test hours from October through November 2018, of which 1,313 were operating hours and 151 were service-closure hours. All five model families and five transparent baselines are compared under both scopes.
 
-| Model | Test RMSE | Test MAE |
-| --- | ---: | ---: |
-| **RandomForest** | **443.390** | 289.249 |
-| Mean7 | 452.327 | 308.002 |
-| DayTypeMean28 | 458.132 | **282.198** |
-| SARIMA24 | 460.089 | 304.916 |
-| SARIMAX24 | 469.089 | 312.219 |
-| DHR_ARIMA | 496.785 | 339.397 |
-| Median7 | 528.607 | 314.346 |
-| ARIMA | 606.216 | 488.248 |
-| Naive168 | 610.054 | 378.691 |
-| Naive24 | 611.216 | 359.341 |
+| Model | All-hours RMSE | All-hours MAE | Operating-hours RMSE | Operating-hours MAE |
+| --- | ---: | ---: | ---: | ---: |
+| **RandomForest** | **443.390** | 289.249 | 369.389 | 237.634 |
+| Mean7 | 452.327 | 308.002 | 390.565 | 262.617 |
+| DayTypeMean28 | 458.132 | **282.198** | **340.760** | **213.883** |
+| SARIMA24 | 460.089 | 304.916 | 370.195 | 247.094 |
+| SARIMAX24 | 469.089 | 312.218 | 369.862 | 250.430 |
+| DHR_ARIMA | 496.785 | 339.397 | 394.782 | 278.335 |
+| Median7 | 528.607 | 314.346 | 441.162 | 254.292 |
+| ARIMA | 606.216 | 488.248 | 581.296 | 459.804 |
+| Naive168 | 610.054 | 378.691 | 540.637 | 329.754 |
+| Naive24 | 611.216 | 359.341 | 510.486 | 293.723 |
 
-Errors are in rentals per hour. Random forest improves RMSE by 3.22% over the baseline selected on validation (DayTypeMean28), but that baseline has lower MAE. The seven-day mean also outperforms both seasonal ARIMA models on test RMSE.
+Errors are in rentals per hour; lower is better. All-hours RMSE is the primary metric. Random forest improves it by 3.22% over the validation-selected baseline (DayTypeMean28), while DayTypeMean28 has the lowest all-hours MAE and the lowest operating-hours RMSE and MAE. The seven-day mean also outperforms both seasonal ARIMA models on all-hours test RMSE. Operating-hours scores are retrospective, using the observed service status rather than a forecast-time feature.
 
-![Selected models versus transparent baselines](docs/assets/benchmark_comparison.png)
+![Selected models versus transparent baselines on all-hours test RMSE](docs/assets/benchmark_comparison.png)
 
 See [benchmark results](docs/benchmark-results.md) for the validation scores, interval coverage and interpretation. The underlying versioned CSV files are in [benchmarks/historical_v2](benchmarks/historical_v2/README.md). These are previously inspected historical results, not a new blind test.
 

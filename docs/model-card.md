@@ -14,7 +14,7 @@ The data contain no station-level inventory, capacity limits or rebalancing cost
 
 ## Evidence
 
-The full v2 benchmark compares ten methods over 1,464 common test hours. Random forest has the lowest all-hours test RMSE (443.390); DayTypeMean28 has lower MAE. The [benchmark results](benchmark-results.md) retain both all-hours and operating-hour comparisons.
+The full v2 benchmark compares ten methods over 1,464 common test hours, including 1,313 operating hours. Random forest has the lowest all-hours test RMSE (443.390), while DayTypeMean28 has the lowest all-hours MAE (282.198) and the lowest retrospective operating-hours RMSE (340.760) and MAE (213.883). The [benchmark results](benchmark-results.md) show both scopes side by side.
 
 Pre-test residual diagnostics show remaining serial correlation. In particular, the seasonal model intervals fall short of nominal 95% coverage on all test hours. Model and engineering audit success does not imply that the statistical assumptions hold.
 

@@ -9,6 +9,17 @@ markdown_table <- function(x, digits = 3L) {
   c(row(names(display)), row(rep("---", ncol(display))), apply(display, 1, row))
 }
 
+paired_scope_table <- function(scores, keys, measures, rank_by = NULL) {
+  total <- scores[scores$subset == "all", c(keys, measures), drop = FALSE]
+  operating <- scores[scores$subset == "operating", c(keys, measures), drop = FALSE]
+  names(total)[match(measures, names(total))] <- paste("All-hours", measures)
+  names(operating)[match(measures, names(operating))] <- paste("Operating-hours", measures)
+  paired <- merge(total, operating, by = keys, all.x = TRUE, sort = FALSE)
+  order_by <- if (is.null(rank_by)) do.call(order, paired[keys]) else order(paired[[paste("All-hours", rank_by)]])
+  columns <- c(keys, as.vector(rbind(paste("All-hours", measures), paste("Operating-hours", measures))))
+  paired[order_by, columns, drop = FALSE]
+}
+
 write_run_summary <- function(ctx) {
   plots <- build_plots(ctx)
   manifest <- read_manifest(ctx)
@@ -18,10 +29,13 @@ write_run_summary <- function(ctx) {
   failures <- read_csv(ctx, "audit", "candidate_failures.csv")
   diag <- read_csv(ctx, "diagnostics", "selected_model_diagnostics.csv")
   intervals <- read_csv(ctx, "metrics", "prediction_interval_coverage.csv")
-  test <- test[test$subset == "all", c("model", "n", "MAE", "RMSE", "MASE168", "bias")]
-  test <- test[order(test$RMSE), ]
-  validation <- validation[validation$subset == "all", c("model", "n", "MAE", "RMSE", "MASE168")]
-  validation <- validation[order(validation$RMSE), ]
+  test_all <- test[test$subset == "all", ]
+  test_all <- test_all[order(test_all$RMSE), ]
+  test_operating <- test[test$subset == "operating", ]
+  test_operating <- test_operating[order(test_operating$RMSE), ]
+  validation_table <- paired_scope_table(validation, "model", c("n", "RMSE", "MAE", "MASE168"), "RMSE")
+  test_table <- paired_scope_table(test, "model", c("n", "RMSE", "MAE", "MASE168", "bias"), "RMSE")
+  interval_table <- paired_scope_table(intervals, c("model", "level"), c("coverage", "mean_width", "winkler_score"))
   val_days <- phase_days(ctx, "validation")
   test_days <- phase_days(ctx, "test")
   available_plots <- plots$file
@@ -38,10 +52,12 @@ write_run_summary <- function(ctx) {
     paste("- Historical test:", min(test_days), "to", max(test_days), "(Seoul time)"),
     paste("- Validation-selected reference:", reference),
     paste("- Candidate failures:", nrow(failures)), "", origin_note, "",
-    "## Validation", "", markdown_table(validation), "",
-    "## Historical test", "", markdown_table(test), "",
+    "## Validation", "", markdown_table(validation_table), "",
+    "## Historical test", "", markdown_table(test_table), "",
     sprintf("Lowest all-hours test RMSE: **%s (%.3f)**. All models and baselines use the same forecast origins.",
-            test$model[1], test$RMSE[1]), "",
+            test_all$model[1], test_all$RMSE[1]),
+    if (nrow(test_operating)) sprintf("Lowest retrospective operating-hours test RMSE: **%s (%.3f)**.",
+                                      test_operating$model[1], test_operating$RMSE[1]), "",
     "## Diagnostics", "",
     sprintf("- %d ARIMA-family Ljung-Box checks have p < 0.05. Engineering checks do not establish statistical adequacy.",
             sum(diag$p_value < .05)),
@@ -49,7 +65,7 @@ write_run_summary <- function(ctx) {
     "- Weather features use observed lagged values; no future measured weather or operating status enters predictions.",
     "- This snapshot contains one year of observations. The historical test has been inspected before and is not a fresh blind test.",
     "- The day-ahead forecast for December 1, 2018 has no observed target in this dataset.", "",
-    markdown_table(intervals[intervals$subset == "all", c("model", "level", "coverage", "mean_width", "winkler_score")]), "",
+    markdown_table(interval_table), "",
     "## Artifacts", "",
     "- [Validation metrics](../metrics/validation_model_comparison.csv)",
     "- [Test metrics](../metrics/test_model_comparison.csv)",

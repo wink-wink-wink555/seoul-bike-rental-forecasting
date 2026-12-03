@@ -52,7 +52,7 @@
 "ACF and PACF use aligned hourly lags",TRUE,""
 "Plot inventory and PNG dimensions",TRUE,"33 plots"
 "Unique plot names and readable captions",TRUE,""
-"Run summary uses actual test RMSE values",TRUE,""
+"Run summary uses actual test RMSE and MAE values for both scopes",TRUE,""
 "Run summary discloses closure, weather and sample limitations",TRUE,""
 "Previously inspected historical test is disclosed",TRUE,""
 "Run summary references existing artifacts",TRUE,""
