@@ -1,6 +1,0 @@
-"series","n","adf_deterministic","adf_max_lag","adf_selected_lag","adf_statistic","adf_cv_5pct","adf_reject_unit_root_5pct","kpss_statistic","kpss_cv_5pct","kpss_reject_stationarity_5pct"
-"raw",5832,"trend",48,48,-7.05110868040004,-3.41,TRUE,0.610683198601724,0.146,TRUE
-"log1p",5832,"trend",48,48,-9.05761798023512,-3.41,TRUE,0.217451885004314,0.146,TRUE
-"diff1",5831,"drift",48,47,-15.9043025556777,-2.86,TRUE,0.00293043942309948,0.463,FALSE
-"diff24",5808,"drift",48,48,-12.3126238142371,-2.86,TRUE,0.00479138757368057,0.463,FALSE
-"diff1_diff24",5807,"drift",48,48,-20.3357710177054,-2.86,TRUE,0.00232003903327534,0.463,FALSE

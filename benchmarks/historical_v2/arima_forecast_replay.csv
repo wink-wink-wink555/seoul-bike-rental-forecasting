@@ -1,0 +1,5 @@
+"model","first_test_day","next_day"
+"ARIMA",TRUE,TRUE
+"DHR_ARIMA",TRUE,TRUE
+"SARIMA24",TRUE,TRUE
+"SARIMAX24",TRUE,TRUE

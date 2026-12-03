@@ -1,0 +1,14 @@
+* text=auto
+*.R text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.zip binary
+*.rds binary
+# Keep frozen source and reference data byte-for-byte.
+data/raw/SeoulBikeData.csv -text -diff
+data/reference/v1/*.csv -text -diff
+# The generated renv bootstrap retains its upstream formatting.
+renv/activate.R -whitespace
