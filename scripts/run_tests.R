@@ -1,0 +1,8 @@
+args <- commandArgs(trailingOnly = FALSE)
+file <- sub("^--file=", "", grep("^--file=", args, value = TRUE)[1])
+root <- normalizePath(file.path(dirname(file), ".."), winslash = "/", mustWork = TRUE)
+source(file.path(root, "R", "runtime.R"), encoding = "UTF-8")
+load_project(root)
+if (!requireNamespace("testthat", quietly = TRUE)) stop("Install testthat through scripts/bootstrap.R.")
+Sys.setenv(FORECAST_PROJECT_ROOT = root)
+testthat::test_dir(file.path(root, "tests", "testthat"), reporter = "summary", stop_on_failure = TRUE)

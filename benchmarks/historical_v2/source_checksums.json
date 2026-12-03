@@ -1,0 +1,85 @@
+{
+  "source": "Historical v2 snapshot",
+  "files": {
+    "data/raw/SeoulBikeData.csv": {
+      "bytes": 604166,
+      "sha256": "373339b71a8935d69e9af0abf26a70744632119862eeb3919efb389a7b749c60"
+    },
+    "data/raw/seoul_bike_sharing_demand.zip": {
+      "bytes": 604298,
+      "sha256": "139e9908f0a3544bb222386855c9ce107e96467306bb8e4ce936aab59e7baac4"
+    },
+    "data/processed/seoul_hourly.csv": {
+      "bytes": 1189953,
+      "sha256": "c0ac04162db92493b922a9c4add6474054d4afe371221ada2241de2b6e90ba7c"
+    },
+    "data/processed/seoul_daily.csv": {
+      "bytes": 19329,
+      "sha256": "3c17120bf94e4ebd4309722a52d4e4eb7f60183835f63f84f144e457ea6e8e2e"
+    },
+    "results/validation_predictions_selected.csv": {
+      "bytes": 1775873,
+      "sha256": "0a9301c7a9db98535116ac99f3ef9afb5071499792d8b679b4af696adbe82df1"
+    },
+    "results/test_predictions.csv": {
+      "bytes": 1747071,
+      "sha256": "335d197faf1b74570433623a9671c23a1428cee95f0bc50c66fe8b306b757507"
+    },
+    "results/future_24h_forecasts.csv": {
+      "bytes": 11435,
+      "sha256": "3e447d75c5728f23e7270ba2861414023067f0881b985d7a0eb20278707ca86b"
+    },
+    "results/test_model_comparison.csv": {
+      "bytes": 3027,
+      "sha256": "f8cf52606f8daee5ede8fa479c3e00c15af7381e4d44f2c5277b52ee762f65ec"
+    },
+    "results/validation_model_comparison.csv": {
+      "bytes": 2281,
+      "sha256": "3de27ccab1fe140a5f84ca2725f9849d7f964712ff58e0f54b0c0766fcb362ac"
+    },
+    "results/selected_arima_specs.rds": {
+      "bytes": 381,
+      "sha256": "6b84c5fce06a1d418a305a9b418c14d999eaf289616277a0c8c4991565cd7968"
+    },
+    "results/models/ARIMA_final.rds": {
+      "bytes": 36061,
+      "sha256": "3709d813f687c60e2d54b3eebb5e03da059d7b6b8b03117500616c340a1bd233"
+    },
+    "results/models/ARIMA_pretest.rds": {
+      "bytes": 36949,
+      "sha256": "7ad681cc952f5ca4aa2e190b5b861673bf8181da357c6144302c843e2bdcbfc1"
+    },
+    "results/models/DHR_ARIMA_final.rds": {
+      "bytes": 269422,
+      "sha256": "45cda2f8fd5690fcb08396cce4ef73e43291270f1db96535a537d1e8f7ecfd87"
+    },
+    "results/models/DHR_ARIMA_pretest.rds": {
+      "bytes": 266757,
+      "sha256": "cb480a976f0082b090a5dfae1c9bf422c7027814998341eb69738990c202960f"
+    },
+    "results/models/SARIMA24_final.rds": {
+      "bytes": 182717,
+      "sha256": "12268d519166881a1eae7865e3472aa72e7b02d1397b5d7ffc4fe86ab96025d1"
+    },
+    "results/models/SARIMA24_pretest.rds": {
+      "bytes": 157228,
+      "sha256": "dd7dc658d8e2a50b58049808f2d6383810837a5db443eeb119cbdbd0ffa7a066"
+    },
+    "results/models/SARIMAX24_final.rds": {
+      "bytes": 277772,
+      "sha256": "5d39433a3227aa0b7551637cb70d9f038dbb4ca995d10be37f96bc430a806721"
+    },
+    "results/models/SARIMAX24_pretest.rds": {
+      "bytes": 275432,
+      "sha256": "c141a8a885515d6aa58d9ed59971fecf0ab265f4c55cb56a86d95bc056763f4a"
+    },
+    "results/models/random_forest_final.rds": {
+      "bytes": 1305239,
+      "sha256": "41cba543e7142bbdac013885f81874a74d10c625d941251d0f9ee8a3487b4842"
+    },
+    "results/models/random_forest_pretest.rds": {
+      "bytes": 1339925,
+      "sha256": "ff2a8cf0274e2d8d965b28932407f7b3fe781a04cbdb94300272a7cf104d01cd"
+    }
+  }
+}

@@ -1,65 +1,155 @@
-﻿# 首尔共享单车小时租借量预测
+# Seoul Bike Rental Forecasting
 
-使用 UCI Seoul Bike Sharing Demand 的 8,760 条连续小时记录，预测次日 24 小时实际租借量。数据处理、建模、图表、报告材料和独立核验全部使用 R。
+Day-ahead forecasting of hourly bike rentals in Seoul. The project implements a complete R workflow from a checksum-verified data snapshot to rolling-origin model selection, historical evaluation, saved models and 24-hour forecasts.
 
-## 报告材料
+The primary objective is to compare forecast accuracy under the same information constraints and forecast origins, not to assume that a more complex model is a better one.
 
-- `report_ready.html`：离线查看五章材料、实际结果表和全部图表。
-- `report_materials.md`：可编辑的报告撰写材料。
-- [实验过程详解.md](实验过程详解.md)：逐步解释实验设计、模型、困难处理、结果解读与报告写法。
-- `results/report_tables/`：中文 CSV 与 Markdown 表格。
-- `figures/`：300 DPI PNG 图表；`results/report_figure_manifest.csv` 提供报告图号。
-- `results/validation_summary.md`：独立工程核验结果。核验通过不代表所有统计假设成立。
+![Historical forecasts over a representative test week](docs/assets/day_ahead_week.png)
 
-材料如实报告强基线、模型失败和残差相关，不保证复杂模型优于简单方法。已有测试段结果已经查看，本轮属于补充历史评价，不能称作全新盲测。
+## Benchmark
 
-## 实验口径
+The historical v2 benchmark covers 1,464 consecutive test hours from October through November 2018. All five model families and five transparent baselines are evaluated on these same hours, including service closures.
 
-初始训练为 2017-12-01 至 2018-07-31（5,832 小时），验证为 2018-08-01 至 2018-09-30（1,464 小时），固定历史测试为 2018-10-01 至 2018-11-30（1,464 小时）。
+| Model | Test RMSE | Test MAE |
+| --- | ---: | ---: |
+| **RandomForest** | **443.390** | 289.249 |
+| Mean7 | 452.327 | 308.002 |
+| DayTypeMean28 | 458.132 | **282.198** |
+| SARIMA24 | 460.089 | 304.916 |
+| SARIMAX24 | 469.089 | 312.219 |
+| DHR_ARIMA | 496.785 | 339.397 |
+| Median7 | 528.607 | 314.346 |
+| ARIMA | 606.216 | 488.248 |
+| Naive168 | 610.054 | 378.691 |
+| Naive24 | 611.216 | 359.341 |
 
-每次在前一天 23:00 预测次日全部 24 小时。全部候选尝试完整 61 天验证，取消只覆盖某一星期位置的初筛。起始拟合后统一每周一重估，周内 ARIMA 更新状态，随机森林使用最新已知历史特征。模型仅按全部小时的验证 RMSE 选择。失败候选单列原因，不把超时当作预测表现差。
+Errors are in rentals per hour. Random forest improves RMSE by 3.22% over the baseline selected on validation (DayTypeMean28), but that baseline has lower MAE. The seven-day mean also outperforms both seasonal ARIMA models on test RMSE.
 
-模型包括普通 ARIMA、24 小时 SARIMA、Fourier 日周结构加 ARIMA 误差、日周日历加季节 ARIMA 误差，以及 R `ranger` 随机森林。随机森林是第四章的可选机器学习比较，课程没有点名要求它。五个简单基线为前日同期、前周同期、过去七日同小时均值、中位数、过去 28 日同工作日/周末类型均值。最强基线先由验证段选定，测试段报告全部基线。
+![Selected models versus transparent baselines](docs/assets/benchmark_comparison.png)
 
-保留全部 295 个非运营零值与连续小时轴。主要评价覆盖全部小时，正常运营子集仅作事后诊断。模型不输入目标日实测天气和运营状态。天气候选只使用目标小时前 24 小时已观测天气；所有输入源时间均不晚于预测起点。MASE 的周周期缩放分母仅由相应评价开始前历史计算。
+See [benchmark results](docs/benchmark-results.md) for the validation scores, interval coverage and interpretation. The underlying versioned CSV files are in [benchmarks/historical_v2](benchmarks/historical_v2/README.md). These are previously inspected historical results, not a new blind test.
 
-末端外推是 **2018-12-01** 的 24 小时，并设定普通非节假日情景。只有一年数据，不能据此确认跨年周期稳定。
+## Quick start
 
-## 运行
+Use R 4.6.1 for the locked benchmark environment. Clone the repository, then restore its dependencies:
 
-使用 R，主要包为 `forecast`、`ggplot2`、`urca`、`ranger`、`jsonlite`。实际版本见 `results/r_package_versions.csv` 和 `results/r_session_info.txt`。项目 `.Rlib/` 中提供已安装的新增包；`data/r_packages/` 留存适用于本机 R 4.6 的 Windows 包归档，初始化时可按需安装。其他 R 版本或操作系统应安装相应版本的这五个包。
-
-```powershell
-Rscript --vanilla scripts/run_all.R
+```sh
+git clone https://github.com/wink-wink-wink555/seoul-bike-rental-forecasting.git
+cd seoul-bike-rental-forecasting
+Rscript --vanilla scripts/bootstrap.R
 ```
 
-也可运行 `run.ps1`。分步运行示例：
+Run a small end-to-end check, then the full pipeline:
 
-```powershell
-Rscript --vanilla scripts/run_all.R --steps=6,7,8
+```sh
+Rscript scripts/run_pipeline.R --profile=smoke --run-id=smoke
+Rscript scripts/run_pipeline.R --profile=full --run-id=benchmark
 ```
 
-步骤依次为数据准备、探索图表、平稳性、ARIMA 完整验证及结构补强、R 随机森林、最终评价、报告材料、独立核验。后续步骤要求已有前置结果。首次完整建模耗时较长；相同代码、数据与协议签名复用 RDS 缓存。未完成候选再次运行会重试。模型 RDS 在 `results/models/`，运行日志在 `logs/`。
+The smoke profile uses two validation days, two test days, one ARIMA candidate and one 32-tree forest. It exercises the workflow without producing comparable benchmark scores. Full evaluation searches all 28 registered ARIMA-family candidates and seven 400-tree forests; uncached runs can take considerably longer.
 
-普通复现使用本地固定官方快照并校验 MD5，不联网覆盖数据。若本地 CSV 缺失，`fetch_data.R` 优先从项目原始 ZIP 恢复，再按需从 UCI 下载。
+On Windows systems where local PowerShell scripts are permitted, the PowerShell entry point provides the same options:
 
-## R 代码
+```powershell
+.\scripts\run_pipeline.ps1 -Profile full -RunId benchmark
+```
 
-- `00_setup.R`：协议、软件依赖、工具与绘图规范。
-- `01_data_preparation.R`：官方快照核验、小时轴、字段和停运记录。
-- `02_exploratory_analysis.R`：描述统计及日内、周内、天气、运营图表。
-- `03_stationarity_analysis.R`：训练段 ADF/KPSS、敏感性、差分和 ACF/PACF。
-- `03_baselines.R`：五个基线及源时间审计。
-- `04_model_engine.R`：拟合、状态更新、预测、缓存、并行候选及诊断。
-- `04_arima_experiments.R`、`04_refinement.R`：完整验证、结构补强、选模和失败记录。
-- `05_rf_engine.R`、`05_random_forest.R`：R ranger 特征、完整验证、预测与 RDS 保存。
-- `06_final_evaluation.R`：共同测试段、区间、诊断、强基线与末端外推。
-- `07_report_materials.R`、`07_report_builder.R`：从实际结果生成报告材料、表格与离线 HTML。
-- `08_validate_outputs.R`、`08_full_checks.R`：独立重算指标、基线、时间边界、RDS 及产物一致性。
-- `fetch_data.R`、`run_all.R`：数据恢复与完整入口。
+If the local execution policy restricts unsigned PowerShell scripts, use the `Rscript` commands above.
 
-以上脚本均在 `scripts/` 中。
+Run the unit tests or verify an existing full run:
 
-## 数据来源
+```sh
+Rscript scripts/run_tests.R
+Rscript scripts/verify_run.R --run-id=benchmark
+```
 
-UCI Machine Learning Repository. *Seoul Bike Sharing Demand*. DOI: [10.24432/C5F62R](https://doi.org/10.24432/C5F62R)，CC BY 4.0。[官方页面](https://archive.ics.uci.edu/dataset/560/seoul+bike+sharing+demand)。官方 ZIP、原始 CSV、获取时间与哈希均在 `data/raw/`。
+To continue a partial run, pass its existing run ID and the same configuration. Completed computational stages are not repeated. For example, to regenerate the plots and run summary from a completed run:
+
+```sh
+Rscript scripts/run_pipeline.R --run-id=benchmark --stages=report,audit
+```
+
+The `report` stage is optional and writes a short operational summary rather than a standalone report. See [operation and troubleshooting](docs/operations.md) for stage dependencies and other CLI options.
+
+## Forecasting workflow
+
+```mermaid
+flowchart LR
+    A[Official UCI snapshot] --> B[Validate and prepare]
+    B --> C[Training diagnostics]
+    B --> D[Candidate backtests]
+    D --> E[Validation selection]
+    E --> F[Historical test]
+    E --> G[Next-day forecast]
+    C --> H[Run summary and plots]
+    F --> H
+    G --> H
+    F --> I[Independent audit]
+    G --> I
+```
+
+- Each forecast is issued at 23:00 Seoul time for the following 24 hours.
+- ARIMA, SARIMA, dynamic harmonic regression with ARIMA errors (DHR_ARIMA), calendar-augmented SARIMA (SARIMAX24), and random forest share the same validation origins.
+- Candidate models are selected on complete validation RMSE, with MAE as the tie-breaker. Models refit on the first forecast day and every Monday thereafter under the default protocol.
+- Five calendar-aware or seasonal-naive baselines are retained. All forecasts use only observations available at the origin and known calendar information.
+- Data integrity, forecast horizons, source-time boundaries, metrics and saved model objects are checked independently.
+
+## Data and protocol
+
+The frozen [UCI Seoul Bike Sharing Demand](https://doi.org/10.24432/C5F62R) snapshot contains 8,760 consecutive hourly observations from December 2017 through November 2018. It includes 295 zero-rental hours during service closures; none are removed.
+
+| Partition | Dates | Hours |
+| --- | --- | ---: |
+| Initial training | 2017-12-01 to 2018-07-31 | 5,832 |
+| Validation | 2018-08-01 to 2018-09-30 | 1,464 |
+| Historical test | 2018-10-01 to 2018-11-30 | 1,464 |
+
+[Data contract](docs/data-contract.md) | [Forecasting protocol](docs/forecasting-protocol.md) | [Model selection](docs/model-selection.md)
+
+## Repository layout
+
+```text
+R/             Forecasting, backtesting, evaluation and artifact modules
+config/        Forecast protocol, candidate registry and runtime settings
+scripts/       CLI, dependency bootstrap, tests and run verification
+data/raw/      Immutable official source files and source metadata
+data/reference Historical v1 reference inputs
+benchmarks/    Versioned historical v2 benchmark evidence
+tests/         Unit and regression checks
+docs/          Technical documentation and selected plots
+renv.lock      Locked dependency environment
+artifacts/     Local generated outputs and fitted-model cache (ignored by Git)
+```
+
+Configuration lives in [config](config): `forecast_protocol.json` specifies the information and evaluation contract, `model_candidates.json` defines the search space, and `runtime.json` controls execution resources and caching. The implementation uses R modules and JSON configuration; it does not require a Python runtime, web service or database.
+
+## Run outputs
+
+Each run writes its own directory under `artifacts/runs/<run_id>/`.
+
+| Location | Contents |
+| --- | --- |
+| `data/` | Validated hourly/daily records, split information and quality checks |
+| `metadata/` | Resolved configuration, package versions, fingerprints and stage status |
+| `metrics/` | Candidate, validation, test, error-breakdown and interval scores |
+| `predictions/` | Backtest predictions and next-day forecasts |
+| `models/` | Selected specifications and fitted RDS objects |
+| `diagnostics/` | Stationarity, residual and feature analyses |
+| `plots/` | Generated PNGs and plot inventory |
+| `reports/run_summary.md` | Optional run-level summary |
+| `audit/` | Source-time evidence, independent checks and model replay results |
+| `logs/` | Stage execution and worker messages |
+
+The next-day artifact forecasts **2018-12-01**, the day after this fixed snapshot, under a non-holiday scenario. It is not a forecast of present-day demand.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Reproducibility](docs/reproducibility.md)
+- [Operations](docs/operations.md)
+- [Model card and limitations](docs/model-card.md)
+- [Contributing](CONTRIBUTING.md)
+
+## Data attribution
+
+Seoul Bike Sharing Demand, UCI Machine Learning Repository, DOI [10.24432/C5F62R](https://doi.org/10.24432/C5F62R). The recorded dataset license is CC BY 4.0. The original CSV, archive, source URL and checksums are retained in [data/raw](data/raw). See [data attribution and handling](data/README.md).

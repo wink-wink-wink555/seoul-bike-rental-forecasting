@@ -1,0 +1,12 @@
+{
+  "artifacts_root": "artifacts",
+  "arima_workers": 4,
+  "arima_timeout_seconds": 180,
+  "rf_threads": 4,
+  "rf_trees": 400,
+  "rf_max_depth": 20,
+  "cache_enabled": true,
+  "plot_dpi": 300,
+  "smoke_days": 2,
+  "smoke_rf_trees": 32
+}

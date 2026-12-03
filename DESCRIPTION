@@ -1,0 +1,20 @@
+Package: seoulbikerentalforecasting
+Type: Project
+Title: Seoul Bike Rental Forecasting
+Version: 0.1.0
+URL: https://github.com/wink-wink-wink555/seoul-bike-rental-forecasting
+Description: Reproducible day-ahead forecasting and historical evaluation of
+    hourly Seoul bicycle rentals with statistical models and random forest.
+Encoding: UTF-8
+Depends: R (>= 4.6.1)
+Imports:
+    forecast,
+    ggplot2,
+    jsonlite,
+    ranger,
+    scales,
+    urca
+Suggests:
+    renv,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3

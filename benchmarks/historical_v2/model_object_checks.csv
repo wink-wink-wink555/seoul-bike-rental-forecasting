@@ -1,0 +1,17 @@
+"check","passed"
+"ARIMA orders",TRUE
+"ARIMA parameters",TRUE
+"ARIMA Ljung-Box diagnostics",TRUE
+"ARIMA finite positive covariance",TRUE
+"DHR_ARIMA orders",TRUE
+"DHR_ARIMA parameters",TRUE
+"DHR_ARIMA Ljung-Box diagnostics",TRUE
+"DHR_ARIMA finite positive covariance",TRUE
+"SARIMA24 orders",TRUE
+"SARIMA24 parameters",TRUE
+"SARIMA24 Ljung-Box diagnostics",TRUE
+"SARIMA24 finite positive covariance",TRUE
+"SARIMAX24 orders",TRUE
+"SARIMAX24 parameters",TRUE
+"SARIMAX24 Ljung-Box diagnostics",TRUE
+"SARIMAX24 finite positive covariance",TRUE

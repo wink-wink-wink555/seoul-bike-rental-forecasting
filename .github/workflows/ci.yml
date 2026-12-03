@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.6.1'
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-renv@v2
+      - name: Unit tests
+        run: Rscript scripts/run_tests.R
+      - name: Smoke pipeline
+        run: Rscript scripts/run_pipeline.R --profile=smoke --run-id=ci-smoke --no-cache
+      - name: Independent artifact verification
+        run: Rscript scripts/verify_run.R --profile=smoke --run-id=ci-smoke --no-cache

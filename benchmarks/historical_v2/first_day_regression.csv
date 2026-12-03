@@ -1,0 +1,6 @@
+"model","candidate","forecast_points","max_abs_difference","passed"
+"ARIMA","A_raw_312_84d",24,5.00222085975111e-12,TRUE
+"DHR_ARIMA","D_raw_202_K5_weekend_84d_refined",24,5.00222085975111e-12,TRUE
+"SARIMA24","S_raw_101_011_full",24,4.77484718430787e-12,TRUE
+"SARIMAX24","C_raw_202_101_fullcalendar_84d",24,5.00222085975111e-12,TRUE
+"RandomForest","RF_raw_84_leaf5_weather",24,5.11590769747272e-13,TRUE
