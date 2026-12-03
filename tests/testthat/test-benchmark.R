@@ -13,6 +13,31 @@ test_that("versioned benchmark covers the same hours for all ten methods", {
   expect_equal(base$model[which.min(base$RMSE)], "DayTypeMean28")
 })
 
+test_that("benchmark presentation pairs all-hours and operating-hours metrics by model", {
+  scores <- utils::read.csv(file.path(project_root, "benchmarks", "historical_v2", "test_model_comparison.csv"))
+  table <- paired_scope_table(scores[rev(seq_len(nrow(scores))), ], "model", c("n", "RMSE", "MAE"), "RMSE")
+  expect_equal(nrow(table), 10L)
+  expect_true(all(table[["All-hours n"]] == 1464L))
+  expect_true(all(table[["Operating-hours n"]] == 1313L))
+  for (scope in c("all", "operating")) {
+    reference <- scores[scores$subset == scope, ]
+    prefix <- if (scope == "all") "All-hours" else "Operating-hours"
+    at <- match(table$model, reference$model)
+    expect_equal(table[[paste(prefix, "RMSE")]], reference$RMSE[at])
+    expect_equal(table[[paste(prefix, "MAE")]], reference$MAE[at])
+  }
+  expect_equal(table$model[1], "RandomForest")
+  expect_equal(table$model[which.min(table[["Operating-hours RMSE"]])], "DayTypeMean28")
+  missing <- paired_scope_table(scores[scores$subset == "all", ], "model", c("n", "RMSE"), "RMSE")
+  expect_true(all(is.na(missing[["Operating-hours RMSE"]])))
+  intervals <- utils::read.csv(file.path(project_root, "benchmarks", "historical_v2", "prediction_interval_coverage.csv"))
+  paired <- paired_scope_table(intervals, c("model", "level"), "coverage")
+  reference <- intervals[intervals$subset == "operating", ]
+  at <- match(paste(paired$model, paired$level), paste(reference$model, reference$level))
+  expect_equal(nrow(paired), 8L)
+  expect_equal(paired[["Operating-hours coverage"]], reference$coverage[at])
+})
+
 test_that("source files parse and maintained project names are English", {
   directories <- file.path(project_root, c("R", "scripts", "config", "tests", "docs", "benchmarks"))
   files <- unlist(lapply(directories, list.files, recursive = TRUE, full.names = TRUE))

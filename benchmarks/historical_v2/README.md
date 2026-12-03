@@ -4,7 +4,7 @@ These files preserve the completed historical benchmark, using the 61-day valida
 
 | File | Contents |
 | --- | --- |
-| `validation_model_comparison.csv` | Selected model and baseline validation scores |
+| `validation_model_comparison.csv` | All-hours and retrospective operating-hour validation scores |
 | `test_model_comparison.csv` | All-hours and retrospective operating-hour test scores |
 | `baseline_validation_comparison.csv` | Five baseline validation scores |
 | `strongest_baseline_selection.csv` | Baseline selected before test scoring |

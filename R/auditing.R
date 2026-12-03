@@ -363,10 +363,14 @@ run_audit <- function(ctx) {
             !anyDuplicated(fm$file) && all(nzchar(fm$caption)) && !any(grepl("\\?{3,}", fm$caption)))
       summary_path <- artifact_path(ctx, "reports", "run_summary.md")
       doc <- paste(readLines(summary_path, encoding = "UTF-8"), collapse = "\n")
-      check("Run summary uses actual test RMSE values",
-            all(vapply(read_csv(ctx, "metrics", "test_model_comparison.csv")$RMSE[
-              read_csv(ctx, "metrics", "test_model_comparison.csv")$subset == "all"],
-              function(v) grepl(sprintf("%.3f", v), doc, fixed = TRUE), logical(1))))
+      scores <- read_csv(ctx, "metrics", "test_model_comparison.csv")
+      check("Run summary uses actual test RMSE and MAE values for both scopes",
+            all(vapply(c("All-hours RMSE", "Operating-hours RMSE", "All-hours MAE", "Operating-hours MAE"),
+                       function(label) grepl(label, doc, fixed = TRUE), logical(1))) &&
+              all(vapply(c(scores$RMSE, scores$MAE), function(v) {
+                label <- if (v == floor(v)) as.character(v) else sprintf("%.3f", v)
+                grepl(label, doc, fixed = TRUE)
+              }, logical(1))))
       check("Run summary discloses closure, weather and sample limitations",
             all(vapply(c("closures", "one year", "no future measured weather", "Ljung-Box"),
                        function(t) grepl(t, doc, fixed = TRUE), logical(1))))
